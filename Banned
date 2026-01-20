@@ -1,0 +1,38 @@
+-- Emoteam Ban Hammer Script
+local player = game.Players.LocalPlayer
+local mouse = player:GetMouse()
+
+-- Mesaj Ayarı
+local killMessage = "EMOTEAM tarafından elendi!"
+
+-- Fling (Fırlatma/Öldürme) Fonksiyonu
+local function fling(target)
+    local hrp = player.Character:FindFirstChild("HumanoidRootPart")
+    local targetHrp = target.Character:FindFirstChild("HumanoidRootPart")
+    
+    if hrp and targetHrp then
+        -- Hedefe vuruş efekti ve mesaj
+        game.ReplicatedStorage.DefaultChatSystemChatEvents.SayMessageRequest:FireServer(killMessage, "All")
+        
+        -- Fiziksel fırlatma (Fling)
+        local originalVelocity = hrp.Velocity
+        hrp.Velocity = Vector3.new(500000, 500000, 500000) -- Hedefi uçuran güç
+        wait(0.1)
+        hrp.Velocity = originalVelocity
+    end
+end
+
+-- Tıklayınca Öldürme Modu (Aktif etmek için 'E' tuşuna bas)
+mouse.KeyDown:connect(function(key)
+    if key == "e" then
+        local target = mouse.Target
+        if target and target.Parent:FindFirstChild("Humanoid") then
+            local targetPlayer = game.Players:GetPlayerFromCharacter(target.Parent)
+            if targetPlayer then
+                fling(targetPlayer)
+            end
+        end
+    end
+end)
+
+print("Script Yüklendi! Öldürmek istediğin kişiye bakıp 'E' tuşuna bas.")
